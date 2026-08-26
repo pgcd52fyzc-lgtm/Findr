@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Findr - Hitta Produkter</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Findr</h1>
+            <p>Beskriv en produkt - vi hjalper dig hitta den!</p>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <div class="input-group">
+                    <label for="description">Beskriv produkten:</label>
+                    <textarea id="description" placeholder="Tex: rod vattenflaska med lock"></textarea>
+                </div>
+
+                <button id="search-btn" class="btn-primary">Sok Produkt</button>
+            </section>
+
+            <div id="loading" class="loading hidden">
+                <p>Soker efter produkten...</p>
+            </div>
+
+            <section id="results" class="results-section hidden">
+                <div class="result-card">
+                    <h2 id="product-name">Produktnamn</h2>
+                    <p id="product-description">Beskrivning</p>
+                    <div class="stores">
+                        <h3>Var kan du kopa:</h3>
+                        <div id="stores-list" class="stores-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <div id="error-message" class="error-message hidden"></div>
+        </main>
+
+        <footer>
+            <p>Findr 2026</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
