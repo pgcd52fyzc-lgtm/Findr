@@ -4,7 +4,189 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Findr - Hitta Produkter</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        main {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        textarea {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-primary {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+            color: #667eea;
+        }
+
+        .results-section {
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .result-card p {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .stores h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .stores-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .store-link {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            text-decoration: none;
+            color: #667eea;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .store-link:hover {
+            background: #667eea;
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #c33;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            main {
+                padding: 20px;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -46,6 +228,114 @@
         </footer>
     </div>
 
-    <script src="script.js"></script>
+    <script>
+        // Butiker där man kan köpa
+        const stores = [
+            { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
+            { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' },
+            { name: 'Prisjakt', url: 'https://www.prisjakt.nu/search.php?q=' },
+            { name: 'Elgiganten', url: 'https://www.elgiganten.se/search?q=' },
+            { name: 'Webhallen', url: 'https://www.webhallen.com/se/search?q=' }
+        ];
+
+        // Produkter för sökning
+        const products = [
+            { 
+                keywords: ['lampa', 'ljus', 'belysning'], 
+                name: 'LED-lampa', 
+                description: 'Energieffektiv LED-lampa för hemmet.' 
+            },
+            { 
+                keywords: ['vattenflaska', 'flaska', 'dricka'], 
+                name: 'Vattenflaska', 
+                description: 'En praktisk vattenflaska för att hålla dig hydrerad under dagen.' 
+            },
+            { 
+                keywords: ['hörlur', 'öron', 'musik', 'trådlös'], 
+                name: 'Trådlösa hörlur', 
+                description: 'Bekväma och moderna trådlösa hörlur för musik och samtal.' 
+            },
+            { 
+                keywords: ['kamera', 'foto', 'bild'], 
+                name: 'Digitalkamera', 
+                description: 'En professionell kamera för fotografi och videoinspelning.' 
+            },
+            { 
+                keywords: ['telefon', 'smartphone', 'mobil'], 
+                name: 'Smartphone', 
+                description: 'En modern smartphone med senaste teknologi.' 
+            },
+            { 
+                keywords: ['dator', 'laptop', 'bärbar'], 
+                name: 'Bärbar Dator', 
+                description: 'En kraftfull bärbar dator för arbete och underhållning.' 
+            }
+        ];
+
+        // Hämta element
+        const searchBtn = document.getElementById('search-btn');
+        const descriptionInput = document.getElementById('description');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const errorMessage = document.getElementById('error-message');
+        const productName = document.getElementById('product-name');
+        const productDescription = document.getElementById('product-description');
+        const storesList = document.getElementById('stores-list');
+
+        // Sök-knapp event
+        searchBtn.addEventListener('click', function() {
+            const description = descriptionInput.value.trim();
+            
+            if (!description) {
+                errorMessage.textContent = 'Vänligen beskriv produkten!';
+                errorMessage.classList.remove('hidden');
+                results.classList.add('hidden');
+                return;
+            }
+            
+            errorMessage.classList.add('hidden');
+            results.classList.add('hidden');
+            loading.classList.remove('hidden');
+            
+            setTimeout(function() {
+                loading.classList.add('hidden');
+                showResults(description);
+            }, 2000);
+        });
+
+        function showResults(description) {
+            const lower = description.toLowerCase();
+            let found = false;
+            
+            for (let product of products) {
+                for (let keyword of product.keywords) {
+                    if (lower.includes(keyword)) {
+                        productName.textContent = product.name;
+                        productDescription.textContent = product.description;
+                        found = true;
+                        break;
+                    }
+                }
+                if (found) break;
+            }
+            
+            if (!found) {
+                productName.textContent = description.charAt(0).toUpperCase() + description.slice(1);
+                productDescription.textContent = 'En produkt som matchar din beskrivning. Sök på butikerna nedan för att hitta den!';
+            }
+            
+            storesList.innerHTML = '';
+            stores.forEach(function(store) {
+                const link = document.createElement('a');
+                link.href = store.url + encodeURIComponent(productName.textContent);
+                link.target = '_blank';
+                link.className = 'store-link';
+                link.innerHTML = '<span>' + store.name + '</span><span>→</span>';
+                storesList.appendChild(link);
+            });
+            
+            results.classList.remove('hidden');
+        }
+    </script>
 </body>
 </html>
