@@ -229,46 +229,79 @@
     </div>
 
     <script>
-        // Butiker där man kan köpa
-        const stores = [
-            { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
-            { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' },
-            { name: 'Prisjakt', url: 'https://www.prisjakt.nu/search.php?q=' },
-            { name: 'Elgiganten', url: 'https://www.elgiganten.se/search?q=' },
-            { name: 'Webhallen', url: 'https://www.webhallen.com/se/search?q=' }
-        ];
-
-        // Produkter för sökning
+        // Produkter med anpassade butiker
         const products = [
             { 
                 keywords: ['lampa', 'ljus', 'belysning'], 
                 name: 'LED-lampa', 
-                description: 'Energieffektiv LED-lampa för hemmet.' 
+                description: 'Energieffektiv LED-lampa för hemmet.',
+                stores: [
+                    { name: 'Ikea', url: 'https://www.ikea.com/se/sv/search/?q=' },
+                    { name: 'Elgiganten', url: 'https://www.elgiganten.se/search?q=' },
+                    { name: 'Clas Ohlson', url: 'https://www.clasohlson.com/se/search?q=' },
+                    { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
+                    { name: 'Webhallen', url: 'https://www.webhallen.com/se/search?q=' }
+                ]
             },
             { 
                 keywords: ['vattenflaska', 'flaska', 'dricka'], 
                 name: 'Vattenflaska', 
-                description: 'En praktisk vattenflaska för att hålla dig hydrerad under dagen.' 
+                description: 'En praktisk vattenflaska för att hålla dig hydrerad under dagen.',
+                stores: [
+                    { name: 'Intersport', url: 'https://www.intersport.se/search?q=' },
+                    { name: 'XXL', url: 'https://www.xxl.se/search?q=' },
+                    { name: 'Stadium', url: 'https://www.stadium.se/search?q=' },
+                    { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
+                    { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' }
+                ]
             },
             { 
                 keywords: ['hörlur', 'öron', 'musik', 'trådlös'], 
                 name: 'Trådlösa hörlur', 
-                description: 'Bekväma och moderna trådlösa hörlur för musik och samtal.' 
+                description: 'Bekväma och moderna trådlösa hörlur för musik och samtal.',
+                stores: [
+                    { name: 'Elgiganten', url: 'https://www.elgiganten.se/search?q=' },
+                    { name: 'Webhallen', url: 'https://www.webhallen.com/se/search?q=' },
+                    { name: 'Prisjakt', url: 'https://www.prisjakt.nu/search.php?q=' },
+                    { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
+                    { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' }
+                ]
             },
             { 
                 keywords: ['kamera', 'foto', 'bild'], 
                 name: 'Digitalkamera', 
-                description: 'En professionell kamera för fotografi och videoinspelning.' 
+                description: 'En professionell kamera för fotografi och videoinspelning.',
+                stores: [
+                    { name: 'Fotobutiken', url: 'https://www.fotobutiken.se/search?q=' },
+                    { name: 'Sennheiser', url: 'https://www.sennheiserstore.se/search?q=' },
+                    { name: 'Prisjakt', url: 'https://www.prisjakt.nu/search.php?q=' },
+                    { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
+                    { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' }
+                ]
             },
             { 
                 keywords: ['telefon', 'smartphone', 'mobil'], 
                 name: 'Smartphone', 
-                description: 'En modern smartphone med senaste teknologi.' 
+                description: 'En modern smartphone med senaste teknologi.',
+                stores: [
+                    { name: 'Elgiganten', url: 'https://www.elgiganten.se/search?q=' },
+                    { name: 'Webhallen', url: 'https://www.webhallen.com/se/search?q=' },
+                    { name: 'Prisjakt', url: 'https://www.prisjakt.nu/search.php?q=' },
+                    { name: 'Tre', url: 'https://www.tre.se/privat/mobil/mobiler/search?q=' },
+                    { name: 'Telenor', url: 'https://www.telenor.se/privat/mobil/mobiler/search?q=' }
+                ]
             },
             { 
                 keywords: ['dator', 'laptop', 'bärbar'], 
                 name: 'Bärbar Dator', 
-                description: 'En kraftfull bärbar dator för arbete och underhållning.' 
+                description: 'En kraftfull bärbar dator för arbete och underhållning.',
+                stores: [
+                    { name: 'Elgiganten', url: 'https://www.elgiganten.se/search?q=' },
+                    { name: 'Webhallen', url: 'https://www.webhallen.com/se/search?q=' },
+                    { name: 'Prisjakt', url: 'https://www.prisjakt.nu/search.php?q=' },
+                    { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
+                    { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' }
+                ]
             }
         ];
 
@@ -305,14 +338,12 @@
 
         function showResults(description) {
             const lower = description.toLowerCase();
-            let found = false;
+            let found = null;
             
             for (let product of products) {
                 for (let keyword of product.keywords) {
                     if (lower.includes(keyword)) {
-                        productName.textContent = product.name;
-                        productDescription.textContent = product.description;
-                        found = true;
+                        found = product;
                         break;
                     }
                 }
@@ -320,14 +351,26 @@
             }
             
             if (!found) {
-                productName.textContent = description.charAt(0).toUpperCase() + description.slice(1);
-                productDescription.textContent = 'En produkt som matchar din beskrivning. Sök på butikerna nedan för att hitta den!';
+                found = {
+                    name: description.charAt(0).toUpperCase() + description.slice(1),
+                    description: 'En produkt som matchar din beskrivning. Sök på butikerna nedan för att hitta den!',
+                    stores: [
+                        { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
+                        { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' },
+                        { name: 'Prisjakt', url: 'https://www.prisjakt.nu/search.php?q=' },
+                        { name: 'Elgiganten', url: 'https://www.elgiganten.se/search?q=' },
+                        { name: 'Webhallen', url: 'https://www.webhallen.com/se/search?q=' }
+                    ]
+                };
             }
             
+            productName.textContent = found.name;
+            productDescription.textContent = found.description;
+            
             storesList.innerHTML = '';
-            stores.forEach(function(store) {
+            found.stores.forEach(function(store) {
                 const link = document.createElement('a');
-                link.href = store.url + encodeURIComponent(productName.textContent);
+                link.href = store.url + encodeURIComponent(found.name);
                 link.target = '_blank';
                 link.className = 'store-link';
                 link.innerHTML = '<span>' + store.name + '</span><span>→</span>';
