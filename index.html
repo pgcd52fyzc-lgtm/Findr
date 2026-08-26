@@ -111,53 +111,71 @@
             margin-top: 20px;
         }
 
-        .result-card {
+        .products-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .product-card {
             background: #f8f9fa;
-            padding: 30px;
+            padding: 20px;
             border-radius: 12px;
             border-left: 4px solid #667eea;
-        }
-
-        .result-card h2 {
-            color: #333;
-            margin-bottom: 15px;
-            font-size: 1.8em;
-        }
-
-        .result-card p {
-            color: #666;
-            margin-bottom: 25px;
-            line-height: 1.6;
-        }
-
-        .stores h3 {
-            color: #333;
-            margin-bottom: 15px;
-        }
-
-        .stores-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .store-link {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px;
-            background: white;
-            border-radius: 8px;
-            border: 1px solid #e0e0e0;
-            text-decoration: none;
-            color: #667eea;
-            font-weight: 600;
             transition: all 0.3s ease;
         }
 
-        .store-link:hover {
+        .product-card:hover {
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .product-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .product-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .product-store {
+            font-size: 0.9em;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .product-price {
+            font-size: 1.4em;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .product-description {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .btn-buy {
+            display: inline-block;
+            padding: 10px 20px;
             background: #667eea;
             color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn-buy:hover {
+            background: #764ba2;
             transform: translateX(5px);
         }
 
@@ -185,6 +203,12 @@
             main {
                 padding: 20px;
             }
+
+            .product-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
         }
     </style>
 </head>
@@ -199,7 +223,7 @@
             <section class="input-section">
                 <div class="input-group">
                     <label for="description">Beskriv produkten:</label>
-                    <textarea id="description" placeholder="Tex: röd vattenflaska med lock"></textarea>
+                    <textarea id="description" placeholder="Tex: röd vattenflaska med lock, 500ml"></textarea>
                 </div>
 
                 <button id="search-btn" class="btn-primary">Sök Produkt</button>
@@ -210,14 +234,7 @@
             </div>
 
             <section id="results" class="results-section hidden">
-                <div class="result-card">
-                    <h2 id="product-name">Produktnamn</h2>
-                    <p id="product-description">Beskrivning</p>
-                    <div class="stores">
-                        <h3>Var kan du köpa:</h3>
-                        <div id="stores-list" class="stores-list"></div>
-                    </div>
-                </div>
+                <div id="products-list" class="products-grid"></div>
             </section>
 
             <div id="error-message" class="error-message hidden"></div>
@@ -229,79 +246,186 @@
     </div>
 
     <script>
-        // Produkter med anpassade butiker
-        const products = [
-            { 
-                keywords: ['lampa', 'ljus', 'belysning'], 
-                name: 'LED-lampa', 
-                description: 'Energieffektiv LED-lampa för hemmet.',
-                stores: [
-                    { name: 'Ikea', url: 'https://www.ikea.com/se/sv/search/?q=' },
-                    { name: 'Elgiganten', url: 'https://www.elgiganten.se/search?q=' },
-                    { name: 'Clas Ohlson', url: 'https://www.clasohlson.com/se/search?q=' },
-                    { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
-                    { name: 'Webhallen', url: 'https://www.webhallen.com/se/search?q=' }
-                ]
+        // Produktdatabas
+        const allProducts = [
+            // Vattenflaskor
+            {
+                keywords: ['vattenflaska', 'flaska', 'dricka', 'röd'],
+                name: 'Röd Vattenflaska 500ml',
+                description: 'Klassisk röd vattenflaska med ergonomisk design',
+                price: 199,
+                store: 'Intersport',
+                url: 'https://www.intersport.se'
             },
-            { 
-                keywords: ['vattenflaska', 'flaska', 'dricka'], 
-                name: 'Vattenflaska', 
-                description: 'En praktisk vattenflaska för att hålla dig hydrerad under dagen.',
-                stores: [
-                    { name: 'Intersport', url: 'https://www.intersport.se/search?q=' },
-                    { name: 'XXL', url: 'https://www.xxl.se/search?q=' },
-                    { name: 'Stadium', url: 'https://www.stadium.se/search?q=' },
-                    { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
-                    { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' }
-                ]
+            {
+                keywords: ['vattenflaska', 'flaska', 'dricka', 'lock'],
+                name: 'Stanley Termosflaska Röd',
+                description: 'Värmeisolerad röd flaska som håller drycker kalla i 24 timmar',
+                price: 299,
+                store: 'XXL',
+                url: 'https://www.xxl.se'
             },
-            { 
-                keywords: ['hörlur', 'öron', 'musik', 'trådlös'], 
-                name: 'Trådlösa hörlur', 
-                description: 'Bekväma och moderna trådlösa hörlur för musik och samtal.',
-                stores: [
-                    { name: 'Elgiganten', url: 'https://www.elgiganten.se/search?q=' },
-                    { name: 'Webhallen', url: 'https://www.webhallen.com/se/search?q=' },
-                    { name: 'Prisjakt', url: 'https://www.prisjakt.nu/search.php?q=' },
-                    { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
-                    { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' }
-                ]
+            {
+                keywords: ['vattenflaska', 'flaska', 'dricka', 'blå'],
+                name: 'Blå Sportflaska 750ml',
+                description: 'Lätt och praktisk blå vattenflaska för träning',
+                price: 149,
+                store: 'Stadium',
+                url: 'https://www.stadium.se'
             },
-            { 
-                keywords: ['kamera', 'foto', 'bild'], 
-                name: 'Digitalkamera', 
-                description: 'En professionell kamera för fotografi och videoinspelning.',
-                stores: [
-                    { name: 'Fotobutiken', url: 'https://www.fotobutiken.se/search?q=' },
-                    { name: 'Sennheiser', url: 'https://www.sennheiserstore.se/search?q=' },
-                    { name: 'Prisjakt', url: 'https://www.prisjakt.nu/search.php?q=' },
-                    { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
-                    { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' }
-                ]
+            {
+                keywords: ['vattenflaska', 'flaska', 'dricka'],
+                name: 'Premium Vattenflaska',
+                description: 'Miljövänlig vattenflaska i rostfritt stål',
+                price: 249,
+                store: 'Amazon',
+                url: 'https://www.amazon.se'
             },
-            { 
-                keywords: ['telefon', 'smartphone', 'mobil'], 
-                name: 'Smartphone', 
-                description: 'En modern smartphone med senaste teknologi.',
-                stores: [
-                    { name: 'Elgiganten', url: 'https://www.elgiganten.se/search?q=' },
-                    { name: 'Webhallen', url: 'https://www.webhallen.com/se/search?q=' },
-                    { name: 'Prisjakt', url: 'https://www.prisjakt.nu/search.php?q=' },
-                    { name: 'Tre', url: 'https://www.tre.se/privat/mobil/mobiler/search?q=' },
-                    { name: 'Telenor', url: 'https://www.telenor.se/privat/mobil/mobiler/search?q=' }
-                ]
+
+            // Lampor
+            {
+                keywords: ['lampa', 'ljus', 'belysning', 'led', 'vit'],
+                name: 'LED-lampa E27 10W',
+                description: 'Energieffektiv vit LED-lampa som sparar elektricitet',
+                price: 79,
+                store: 'Ikea',
+                url: 'https://www.ikea.com'
             },
-            { 
-                keywords: ['dator', 'laptop', 'bärbar'], 
-                name: 'Bärbar Dator', 
-                description: 'En kraftfull bärbar dator för arbete och underhållning.',
-                stores: [
-                    { name: 'Elgiganten', url: 'https://www.elgiganten.se/search?q=' },
-                    { name: 'Webhallen', url: 'https://www.webhallen.com/se/search?q=' },
-                    { name: 'Prisjakt', url: 'https://www.prisjakt.nu/search.php?q=' },
-                    { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
-                    { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' }
-                ]
+            {
+                keywords: ['lampa', 'ljus', 'belysning', 'skrivbord'],
+                name: 'Skrivbordslamp USB',
+                description: 'Modern LED-skrivbordslamp med USB-laddning',
+                price: 299,
+                store: 'Elgiganten',
+                url: 'https://www.elgiganten.se'
+            },
+            {
+                keywords: ['lampa', 'ljus', 'belysning', 'taklampa'],
+                name: 'Taklampa 60cm',
+                description: 'Vacker taklampa med varmt ljus',
+                price: 399,
+                store: 'Clas Ohlson',
+                url: 'https://www.clasohlson.com'
+            },
+            {
+                keywords: ['lampa', 'ljus', 'belysning', 'smart'],
+                name: 'Smart LED-lampa WiFi',
+                description: 'Styrbar LED-lampa via app, 16 miljoner färger',
+                price: 149,
+                store: 'Webhallen',
+                url: 'https://www.webhallen.com'
+            },
+
+            // Hörlur
+            {
+                keywords: ['hörlur', 'öron', 'musik', 'trådlös', 'svart'],
+                name: 'Trådlösa Hörlur ProSound',
+                description: 'Premium trådlösa hörlur med aktiv brusreducering',
+                price: 899,
+                store: 'Elgiganten',
+                url: 'https://www.elgiganten.se'
+            },
+            {
+                keywords: ['hörlur', 'öron', 'musik', 'trådlös', 'sport'],
+                name: 'Sport Bluetooth Hörlur',
+                description: 'Vattenresistenta hörlur perfekt för träning',
+                price: 399,
+                store: 'Webhallen',
+                url: 'https://www.webhallen.com'
+            },
+            {
+                keywords: ['hörlur', 'öron', 'musik', 'trådlös', 'vit'],
+                name: 'Vita Over-Ear Hörlur',
+                description: 'Komfortabla vita hörlur för långt lyssnade',
+                price: 599,
+                store: 'Prisjakt',
+                url: 'https://www.prisjakt.nu'
+            },
+            {
+                keywords: ['hörlur', 'öron', 'musik', 'trådlös'],
+                name: 'In-Ear Bluetooth Hörlur',
+                description: 'Diskreta in-ear hörlur med 8 timmars batteritid',
+                price: 299,
+                store: 'Amazon',
+                url: 'https://www.amazon.se'
+            },
+
+            // Kameror
+            {
+                keywords: ['kamera', 'foto', 'bild', 'digital', 'kompakt'],
+                name: 'Kompakt Digitalkamera 20MP',
+                description: 'Bärbar digitalkamera med 20 megapixel sensor',
+                price: 1299,
+                store: 'Fotobutiken',
+                url: 'https://www.fotobutiken.se'
+            },
+            {
+                keywords: ['kamera', 'foto', 'bild', 'smartphone', 'lins'],
+                name: 'Smartphone Kameralins',
+                description: 'Extern lins för smartphone kamera',
+                price: 199,
+                store: 'Prisjakt',
+                url: 'https://www.prisjakt.nu'
+            },
+            {
+                keywords: ['kamera', 'foto', 'bild', 'spegeltreflex'],
+                name: 'DSLR Spegeltreflex Kamera',
+                description: 'Professionell spegeltreflex kamera med 24.2MP',
+                price: 4999,
+                store: 'Amazon',
+                url: 'https://www.amazon.se'
+            },
+
+            // Smartphones
+            {
+                keywords: ['telefon', 'smartphone', 'mobil', 'svart', '128gb'],
+                name: 'Smartphone Svart 128GB',
+                description: 'Modern smartphone med 6.5" skärm och 128GB lagring',
+                price: 4499,
+                store: 'Elgiganten',
+                url: 'https://www.elgiganten.se'
+            },
+            {
+                keywords: ['telefon', 'smartphone', 'mobil', 'budget'],
+                name: 'Budget Smartphone 64GB',
+                description: 'Prisvärd smartphone perfekt för dagligt bruk',
+                price: 1999,
+                store: 'Webhallen',
+                url: 'https://www.webhallen.com'
+            },
+            {
+                keywords: ['telefon', 'smartphone', 'mobil', 'gaming'],
+                name: 'Gaming Smartphone Pro',
+                description: 'Högpresterande smartphone för spel och streaming',
+                price: 7999,
+                store: 'Prisjakt',
+                url: 'https://www.prisjakt.nu'
+            },
+
+            // Datorer
+            {
+                keywords: ['dator', 'laptop', 'bärbar', 'gaming'],
+                name: 'Gaming Laptop RTX 3060',
+                description: 'Kraftfull bärbar dator för spel med RTX 3060',
+                price: 9999,
+                store: 'Elgiganten',
+                url: 'https://www.elgiganten.se'
+            },
+            {
+                keywords: ['dator', 'laptop', 'bärbar', 'arbete'],
+                name: 'Office Laptop 15 tum',
+                description: 'Lätt bärbar dator perfekt för kontoret',
+                price: 3999,
+                store: 'Webhallen',
+                url: 'https://www.webhallen.com'
+            },
+            {
+                keywords: ['dator', 'laptop', 'bärbar', 'ultrabook'],
+                name: 'Ultrabook 13 tum',
+                description: 'Ultratunt och lätt ultrabook för mobilitet',
+                price: 5999,
+                store: 'Prisjakt',
+                url: 'https://www.prisjakt.nu'
             }
         ];
 
@@ -311,9 +435,7 @@
         const loading = document.getElementById('loading');
         const results = document.getElementById('results');
         const errorMessage = document.getElementById('error-message');
-        const productName = document.getElementById('product-name');
-        const productDescription = document.getElementById('product-description');
-        const storesList = document.getElementById('stores-list');
+        const productsList = document.getElementById('products-list');
 
         // Sök-knapp event
         searchBtn.addEventListener('click', function() {
@@ -338,43 +460,48 @@
 
         function showResults(description) {
             const lower = description.toLowerCase();
-            let found = null;
+            let matchedProducts = [];
             
-            for (let product of products) {
+            // Hitta matchande produkter
+            for (let product of allProducts) {
+                let matchScore = 0;
                 for (let keyword of product.keywords) {
                     if (lower.includes(keyword)) {
-                        found = product;
-                        break;
+                        matchScore++;
                     }
                 }
-                if (found) break;
+                if (matchScore > 0) {
+                    matchedProducts.push({ product, score: matchScore });
+                }
             }
             
-            if (!found) {
-                found = {
-                    name: description.charAt(0).toUpperCase() + description.slice(1),
-                    description: 'En produkt som matchar din beskrivning. Sök på butikerna nedan för att hitta den!',
-                    stores: [
-                        { name: 'Amazon', url: 'https://www.amazon.se/s?k=' },
-                        { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' },
-                        { name: 'Prisjakt', url: 'https://www.prisjakt.nu/search.php?q=' },
-                        { name: 'Elgiganten', url: 'https://www.elgiganten.se/search?q=' },
-                        { name: 'Webhallen', url: 'https://www.webhallen.com/se/search?q=' }
-                    ]
-                };
+            // Sortera efter matchpoäng
+            matchedProducts.sort((a, b) => b.score - a.score);
+            
+            // Visa bara top 5 resultat
+            matchedProducts = matchedProducts.slice(0, 5);
+            
+            if (matchedProducts.length === 0) {
+                errorMessage.textContent = 'Tyvärr hittades ingen produkt som matchar din beskrivning. Försök med andra ord!';
+                errorMessage.classList.remove('hidden');
+                return;
             }
             
-            productName.textContent = found.name;
-            productDescription.textContent = found.description;
-            
-            storesList.innerHTML = '';
-            found.stores.forEach(function(store) {
-                const link = document.createElement('a');
-                link.href = store.url + encodeURIComponent(found.name);
-                link.target = '_blank';
-                link.className = 'store-link';
-                link.innerHTML = '<span>' + store.name + '</span><span>→</span>';
-                storesList.appendChild(link);
+            productsList.innerHTML = '';
+            matchedProducts.forEach(function(item) {
+                const product = item.product;
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <h3>${product.name}</h3>
+                    <div class="product-info">
+                        <span class="product-store">🏪 ${product.store}</span>
+                        <span class="product-price">${product.price} kr</span>
+                    </div>
+                    <p class="product-description">${product.description}</p>
+                    <a href="${product.url}" target="_blank" class="btn-buy">Visa på ${product.store}</a>
+                `;
+                productsList.appendChild(card);
             });
             
             results.classList.remove('hidden');
